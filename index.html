@@ -483,12 +483,18 @@ body:has(#einstieg[open]) #trainer>*{visibility:hidden}
 #schrittkarte[data-art=film]{width:min(315px,34vw);border-left:5px solid #ae88ec;padding:16px 18px;font-size:17px;box-shadow:0 6px 24px #140e3240}
 #schrittkarte[data-art=film] #kartenTitel{font-size:14px;margin-bottom:4px}
 @media(max-width:760px){#schrittkarte[data-art=film]{width:220px;font-size:14px;padding:12px}#schrittkarte{font-size:16px}}
+.phase8{flex:none;border-right:1px solid #ffffff55;padding-right:18px}
+#trainer[data-phase] #phase{display:block;padding:0;border:none}
+#rundenname{display:block;color:#eee6ff;font-size:14px;margin-top:2px}
+#rundenname:empty{display:none}
+#schrittkarte[data-art=vor]{max-height:80vh;overflow:auto}
+@media(max-width:750px){.phase8{display:flex;align-items:center;gap:10px;border:none}#rundenname{font-size:12px}}
 </style>
 </head>
 <body>
 <header id="trainer" aria-label="Word üben">
  <div id="anleitung" aria-live="polite" aria-atomic="true">
-  <strong id="phase"></strong>
+  <div class="phase8"><strong id="phase"></strong><span id="rundenname"></span></div>
   <div id="inhalt"><div id="hilfezeile"></div><div id="hinweis" role="status" hidden></div></div>
  </div>
  <div id="knoepfe"></div>
@@ -802,6 +808,7 @@ const L = { thema: 0, auftrag: 0, schritt: 0, modus: 'vor', fertig: false, fehle
 let leuchten = new Set(), still = false, zaehler = 0;
 
 /* ---------- Fortschritt (nur Komfort, darf fehlen) ---------- */
+let wechselTimer=0, abgeschlossen=false;
 const MERK = 'word-trainer-2026-2';
 let stand = {};
 try { stand = JSON.parse(localStorage.getItem(MERK)) || {}; } catch (e) { stand = {}; }
@@ -1031,6 +1038,7 @@ function fertigMit(s, w, z) {
     }
   }
   weg7();
+  if(L.fertig&&runde)automatischWeiter();
   if(erledigt&&runde&&!L.fertig&&schritt()?.a!=='info'){naechsterFilm();return}
   zeichneAlles();
 }
@@ -2087,8 +2095,11 @@ function zeichneCoach(){
   if(film.pause)kn=knopf('abspielen','▶ Weiter',true);
  }else if(L.fertig){
   phase='✓ Geschafft!';farbe='fertig';
-  text=runde===1?'Das war richtig. Übe es jetzt mit einer kleinen Änderung.':runde===2?'Das klappt schon gut. Noch einmal, dann ist die Aufgabe geschafft.':ende?'Du hast die letzte Aufgabe dieser Übung gelöst.':'Du hast alle drei Runden geschafft.';
-  kn=knopf('weiter',runde===3?weiter:runde===1?'Weiter üben →':'Weiter üben →',true);
+  text=abgeschlossen?'Du bist am Ende der letzten Übung. Du kannst das Fenster jetzt schliessen.':
+    runde===1?'Richtig! Jetzt kommt die erste Variante.':
+    runde===2?'Erste Variante geschafft! Jetzt kommt die zweite.':
+    ende?'Beide Varianten geschafft! Die nächste Übung beginnt gleich.':'Beide Varianten geschafft! Jetzt kommt die nächste Aufgabe.';
+  if(abgeschlossen)kn=knopf('auswahl','Aufgaben ansehen',true);
  }else if(!runde||film.laeuft){
   phase=film.pause?'Pause':'Schau zu';
   text=film.pause?'Wenn du bereit bist, klicke auf «Weiter».':film.laeuft?'Ich zeige dir einen Schritt. Danach machst du ihn selbst.':'Ich zeige dir immer einen Schritt. Bei «Jetzt du!» machst du ihn selbst.';
@@ -2101,11 +2112,12 @@ function zeichneCoach(){
  const trainer=$('#trainer');
  trainer.dataset.phase=farbe;
  $('#phase').textContent=phase;
+ $('#rundenname').textContent=runde>1&&!L.fertig?'Variante '+(runde-1)+' von 2':'';
  if($('#hilfezeile').innerHTML!==text)$('#hilfezeile').innerHTML=text;
  if($('#knoepfe').dataset.h!==kn){$('#knoepfe').innerHTML=kn;$('#knoepfe').dataset.h=kn}
  $('#rat').hidden=!(a.merke&&(!runde||L.fertig));
  $('#rat').textContent=a.merke||'';
- $('#menue').disabled=runde>0&&film.laeuft;
+ $('#menue').disabled=!!wechselTimer||runde>0&&film.laeuft;
  $('#menue').title='Aufgabe wählen, Erklärung lesen oder Tempo ändern';
  $('#fort').hidden=!runde||L.fertig||a.s.length<2;
  $('#fort').style.setProperty('--stand',(100*L.schritt/a.s.length)+'%');
@@ -2140,6 +2152,7 @@ startDialog.onclose=()=>{if(runde&&film.pause&&film.laeuft)pausiere(false)};
 
 
 function beginne(i,phase=0,play=false){
+  clearTimeout(wechselTimer); wechselTimer=0; abgeschlossen=false;
   if(startDialog.open) startDialog.close();
   film.wiederholung=0;
   runde=phase;
@@ -2149,19 +2162,34 @@ function beginne(i,phase=0,play=false){
   merkePosition();
   if(!phase)erklaeren();else naechsterFilm();
 }
-function merkePosition(){
-  try{localStorage.setItem(MERK+'-position',JSON.stringify([L.thema,L.auftrag,runde,hilfeGenutzt]));}catch{}
+function merkePosition(ziel=[L.thema,L.auftrag,runde,hilfeGenutzt]){
+  try{localStorage.setItem(MERK+'-position',JSON.stringify(ziel));}catch{}
+}
+function naechstePosition(){
+ if(!nurInfo(auftrag())&&runde<3)return [L.thema,L.auftrag,runde+1,hilfeGenutzt];
+ if(L.auftrag+1<thema().auftraege.length)return [L.thema,L.auftrag+1,0,false];
+ if(L.thema+1<THEMEN.length)return [L.thema+1,0,0,false];
+ return 'fertig';
+}
+function wechsleZu(ziel){
+ clearTimeout(wechselTimer);wechselTimer=0;
+ if(ziel==='fertig'){
+   abgeschlossen=true;merkePosition(ziel);zeichneCoach();return;
+ }
+ L.thema=ziel[0]; hilfeGenutzt=!!ziel[3];beginne(ziel[1],ziel[2]);
 }
 function weiter(){
-  if(nurInfo(auftrag())) merkeStand(1);
-  else if(!L.fertig) return;
-  else if(runde<3) return beginne(L.auftrag,runde+1);
-  if(L.auftrag+1<thema().auftraege.length) return beginne(L.auftrag+1,0,true);
-  if(L.thema===THEMEN.length-1){oeffneMenue();return}
-  L.thema=(L.thema+1)%THEMEN.length;
-  beginne(ersterOffene(),0,true);
+ if(nurInfo(auftrag()))merkeStand(1);
+ else if(!L.fertig)return;
+ wechsleZu(naechstePosition());
 }
-
+function automatischWeiter(){
+ const ziel=naechstePosition();
+ merkePosition(ziel);
+ clearTimeout(wechselTimer);
+ if(ziel==='fertig'){wechsleZu(ziel);return}
+ wechselTimer=setTimeout(()=>wechsleZu(ziel),1600);
+}
 
 let hinweisUhr;
 function hinweis(t) {
@@ -2545,6 +2573,10 @@ async function vorfuehren(){
  if(!film.x||film.x>innerWidth||film.y>innerHeight){const r=b.getBoundingClientRect();setzeZeiger(r.left+r.width*.6,r.top+r.height*.5)}
  zeichneAlles();
  try{
+  if(runde>1&&!L.schritt){
+    schrittKarte('vor','Variante '+(runde-1)+' von 2',html(auftrag().t));
+    await warte(1700+$('#kartenText').textContent.length*48);
+  }
   schrittKarte('vor',L.schritt?'Nächster Schritt':'Schau zu',schrittTitel(s));
   await warte(1150+$('#kartenText').textContent.length*29);
   schrittKarte('film','Das passiert gerade',text);rechtsPlatz();
@@ -2583,9 +2615,10 @@ function pausiere(an) {
 
 /* ---------- Bedienung ---------- */
 const eckeFuer = b => [papiermass().w - 40 - b.b * CM, 22];
-const uebt = () => L.modus !== 'vor' && !film.laeuft;
+const uebt = () => L.modus !== 'vor' && !film.laeuft && !L.fertig;
 function springe(a, s = 0) { stopp(); if (!s) L.hilfe = false; geheZu(a, s); }
 const COACH = {
+  auswahl(){oeffneMenue()},
   abspielen() { if (film.laeuft) pausiere(!film.pause); else vorfuehren(); },
   einzeln() { const p = film.laeuft; if (p) springe(L.auftrag, L.schritt); vorfuehren(true); },
   zurueck() { let n = L.schritt - 1; while (n > 0 && auftrag().s[n].a === 'reiter') n--; springe(L.auftrag, Math.max(0, n)); },
@@ -2670,7 +2703,7 @@ let zug = null;
 function verdrahte() {
   const f = $('#fenster');
   f.addEventListener('click', ev => {
-    if (ev.target.closest('.coach')) return;
+    if (ev.target.closest('.coach')||wechselTimer)return;
     if (film.laeuft) return;
     const z = ev.target.closest('[data-z]'), r = ev.target.closest('[data-r]'), t = ev.target.closest('[data-taste]');
     if (L.modus === 'vor') { if (z || r || t) hinweis('Klicke auf «Vormachen». Danach bist du dran.'); return; }
@@ -2718,6 +2751,7 @@ function verdrahte() {
     const e = ev.target;
     if(auswahl.open||startDialog.open)return;
     if(e.closest?.('#trainer button')&&['Enter',' '].includes(ev.key)&&!film.laeuft)return;
+    if(wechselTimer||abgeschlossen){if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='s')ev.preventDefault();return;}
     if (e.id === 'tippfeld') { if (ev.key === 'Enter') { ev.preventDefault(); versuch('tippe', 'fuss', e.value); } return; }
     if (e.classList?.contains('bfeld')) { if (ev.key === 'Enter') { ev.preventDefault(); feldFertig(e); } return; }
     if (e.matches?.('li[data-schritt]') && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); e.click(); return; }
@@ -2764,9 +2798,15 @@ verdrahte();
 streicheDoppelte();
 let pos;
 try{pos=JSON.parse(localStorage.getItem(MERK+'-position'));}catch{}
-if(Array.isArray(pos)&&THEMEN[pos[0]]?.auftraege[pos[1]]&&[0,1,2,3].includes(pos[2])){
+if(pos==='fertig'){
+ L.thema=THEMEN.length-1;runde=3;L.modus='selber';
+ const i=thema().auftraege.length-1;
+ geheZu(i);L.fertig=true;abgeschlossen=true;zeichneAlles();
+}else if(Array.isArray(pos)&&THEMEN[pos[0]]?.auftraege[pos[1]]&&[0,1,2,3].includes(pos[2])){
   L.thema=pos[0]; hilfeGenutzt=!!pos[3];
-  if(stand[thema().id]?.[pos[1]]&&pos[2]===3) beginne(ersterOffene());
+  if(stand[thema().id]?.[pos[1]]&&pos[2]===3){
+   beginne(pos[1],0);startDialog.close();runde=3;L.fertig=true;L.modus='selber';wechsleZu(naechstePosition());
+  }
   else beginne(pos[1],pos[2]);
 }else beginne(ersterOffene());
 
