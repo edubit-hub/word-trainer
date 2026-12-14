@@ -489,6 +489,13 @@ body:has(#einstieg[open]) #trainer>*{visibility:hidden}
 #rundenname:empty{display:none}
 #schrittkarte[data-art=vor]{max-height:80vh;overflow:auto}
 @media(max-width:750px){.phase8{display:flex;align-items:center;gap:10px;border:none}#rundenname{font-size:12px}}
+#fenster #kappe{width:min(650px,94vw,82vh);display:block;text-align:center;background:#30224e;padding:8px 11px 11px;border-radius:14px;animation:none}
+#kappe strong{display:block;font:600 clamp(14px,2.2vh,19px) "Segoe UI",sans-serif;margin-bottom:7px;color:#ffe39a}
+#kappe svg{display:block;width:100%;background:#14151b;border:4px solid #14151b;border-radius:7px}
+#kappe g{fill:#36383f}
+#kappe text{text-anchor:middle;font-family:"Segoe UI",sans-serif;font-weight:600;fill:#efeff3}
+#kappe g.aktiv{fill:#ffd453;stroke:#fff;stroke-width:2}
+#kappe g.aktiv text{fill:#15101c;font-weight:800;stroke:none}
 </style>
 </head>
 <body>
@@ -606,7 +613,7 @@ const kapitaelchen = () => [R(START), K('FontDialog'), K('dlg:Kapitälchen'), K(
 const link = url => [R(EINF), K('InsertLinkGallery'), F('dlg:Adresse:', url), K('dlg:OK')];
 const bildHolen = datei => [R(EINF), ...aus('FlyoutAnchorInsertPictures', 'Dieses Gerät...'), K('datei:' + datei), K('datei:Einfügen')];
 const speichernUnter = name => [K('FileTabButton'), K('nav:Speichern unter'), K('bs:Durchsuchen'), F('datei:Dateiname:', name), K('datei:Speichern')];
-const leerWeg = id => [C(id), T('Entf', { weg: id })];
+const leerWeg = id => [C(id), T('Delete', { weg: id })];
 
 const DOKUMENTE = {
   brief: {
@@ -674,9 +681,9 @@ const THEMEN = [
       { t: 'Lösche die Leerzeile unterhalb der waagrechten Linie.', s: leerWeg('leer1') },
       {
         t: 'Lösche in «Vorname Zuname» und «Firma XYZ» die Leerzeichen am Anfang. Formatiere beide Absätze mit Times New Roman, 12 pt. «Firma XYZ» bekommt zusätzlich einen Abstand vor dem Absatz von 12 pt.',
-        s: [C('name', 'anfang'), T('Entf', { bis: 'name' }), M('name'), ...schrift('Times New Roman'), ...grad(12),
-          C('firma', 'anfang'), T('Entf', { bis: 'firma' }), M('firma'), ...schrift('Times New Roman'), ...grad(12), ...vor(12)],
-        merke: 'Jeder Druck auf Entf löscht ein Zeichen rechts vom Cursor.'
+        s: [C('name', 'anfang'), T('Delete', { bis: 'name' }), M('name'), ...schrift('Times New Roman'), ...grad(12),
+          C('firma', 'anfang'), T('Delete', { bis: 'firma' }), M('firma'), ...schrift('Times New Roman'), ...grad(12), ...vor(12)],
+        merke: 'Jeder Druck auf Delete löscht ein Zeichen rechts vom Cursor.'
       },
       { t: 'Richte die Absätze von «Vorname Zuname» bis «server.at» rechtsbündig aus.', s: [M('name', 'mail'), ...start('AlignRight')] },
       { t: 'Lösche die Leerzeilen über und unter «Ort, Datum». Lege stattdessen vor und nach diesem Absatz einen Abstand von 24 pt fest.', s: [...leerWeg('leer2'), ...leerWeg('leer3'), C('ort'), ...vor(24), ...nach(24)], merke: 'Abstände bleiben genau, auch wenn sich der Text ändert. Leerzeilen nicht.' },
@@ -684,7 +691,7 @@ const THEMEN = [
       { t: 'Entferne die Unterstreichung in der Betreffzeile «Bewerbung um eine …» und formatiere sie stattdessen fett.', s: [M('betreff'), ...start('UnderlineGallery', 'Bold')] },
       { t: 'Formatiere «Sehr geehrter …» mit Abstand vor dem Absatz 36 pt und nach dem Absatz 12 pt.', s: [C('anrede'), ...vor(36), ...nach(12)] },
       { t: 'Markiere die Absätze von «Ich interessiere mich …» bis «… Gespräch freuen!» und ändere den Abstand nach dem Absatz auf 6 pt.', s: [M('t1', 't3'), ...nach(6)] },
-      { t: 'Ersetze die Leerzeilen nach «Mit freundlichen Grüssen» durch einen Abstand nach dem Absatz von 92 pt.', s: [...leerWeg('leer4'), T('Entf', { weg: 'leer5' }), C('gruss'), ...nach(92)], merke: 'Der grosse Abstand ist der Platz für die Unterschrift.' },
+      { t: 'Ersetze die Leerzeilen nach «Mit freundlichen Grüssen» durch einen Abstand nach dem Absatz von 92 pt.', s: [...leerWeg('leer4'), T('Delete', { weg: 'leer5' }), C('gruss'), ...nach(92)], merke: 'Der grosse Abstand ist der Platz für die Unterschrift.' },
       { t: 'Formatiere die Absätze von «Lebenslauf» bis «… im Februar» kursiv.', s: [M('b1', 'b3'), ...start('Italic')] },
       { t: 'Zusatzaufgabe: Setze deine eigenen Daten in die Bewerbung ein.', s: [I('Das machst du in deiner eigenen Datei. Hier geht es mit dem nächsten Auftrag weiter.')] },
       {
@@ -703,7 +710,7 @@ const THEMEN = [
       },
       {
         dok: 'lebenslauf', t: 'Lösche die Tabstopps am Anfang der Zeilen und ersetze sie durch einen Einzug links von 1.5 cm.',
-        s: [R(START), K('ParagraphMarks'), C('z1', 'anfang'), T('Entf', { bis: 'z1' }), C('z2', 'anfang'), T('Entf', { bis: 'z2' }), C('z3', 'anfang'), T('Entf', { bis: 'z3' }), M('z1', 'z3'), ...links('1.5')],
+        s: [R(START), K('ParagraphMarks'), C('z1', 'anfang'), T('Delete', { bis: 'z1' }), C('z2', 'anfang'), T('Delete', { bis: 'z2' }), C('z3', 'anfang'), T('Delete', { bis: 'z3' }), M('z1', 'z3'), ...links('1.5')],
         merke: 'Tippe 1.5 mit Punkt. Mit Komma übernimmt Word den Wert hier nicht, wenn Windows auf Deutsch (Schweiz) eingestellt ist.'
       },
       { t: 'Zusatzaufgabe: Setze deine persönlichen Daten in den Lebenslauf ein.', s: [I('Das machst du in deiner eigenen Datei. Geschafft, Übung 2 ist fertig.')] },
@@ -719,12 +726,12 @@ const THEMEN = [
       { t: 'Formatiere «Die Route 66»: fett, 14 pt.', s: [M('r66'), ...start('Bold'), ...grad(14)] },
       { t: 'Formatiere den Text von «war lange Zeit die …» bis «… Joshua Tree Park» als Blocksatz.', s: [C('lang'), ...start('AlignJustify')] },
       { t: 'Formatiere «Also get your kicks …»: Segoe Script, 18 pt, Dunkelrot, zentriert. Schattiere den Absatz hellgrau (Weiss, Hintergrund 1, dunkler 15 %).', s: [M('kicks'), ...schrift('Segoe Script'), ...grad(18), ...farbe('Dunkelrot'), K('AlignCenter'), ...schatten('Weiß, Hintergrund 1, dunkler 15%')] },
-      { t: 'Füge nach «Also get your kicks …» einen manuellen Seitenwechsel ein.', s: [C('stud', 'anfang'), R(EINF), K('PageBreakInsertWord')], merke: 'Schneller geht es mit Strg + Enter.' },
+      { t: 'Füge nach «Also get your kicks …» einen manuellen Seitenwechsel ein.', s: [C('stud', 'anfang'), R(EINF), K('PageBreakInsertWord')], merke: 'Schneller geht es mit Ctrl + Enter.' },
       { t: 'Rahme den Text von «Studienerlebnisreise» bis «… Halbpension» ein und formatiere ihn: zentriert, 16 pt, Blau.', s: [M('stud', 'halb'), R(START), ...aus('BordersSelectionGallery_Dropdown', 'Rahmenlinien außen'), K('AlignCenter'), ...grad(16), ...farbe('Blau')] },
       { t: 'Formatiere den Text «Reisetermine»: Cambria, 20 pt.', s: [M('termine'), ...schrift('Cambria'), ...grad(20)] },
       { t: 'Trenne die Reisetermine mit der Tabulatortaste in Spalten.', s: [...tabDazwischen('d1', 0), ...tabDazwischen('d1', 1), ...tabDazwischen('d2', 0), ...tabDazwischen('d2', 1), I('Die Zeilen 3 und 4 gehen genau gleich. Der Trainer ergänzt sie für dich.', 'tabs')], merke: 'Richte Spalten nie mit Leerzeichen aus.' },
       { t: 'Zentriere den Text von «Informationen …» bis «… Wien» und formatiere ihn: Verdana, 18 pt, Kapitälchen.', s: [M('info1', 'info2'), ...start('AlignCenter'), ...schrift('Verdana'), ...grad(18), ...kapitaelchen()] },
-      { t: 'Kopiere das Bild reisen.jpg von oben und füge es unter der Adresse ein.', s: [BILD('platz'), T('Strg+C'), C('platz2'), T('Strg+V')] },
+      { t: 'Kopiere das Bild reisen.jpg von oben und füge es unter der Adresse ein.', s: [BILD('platz'), T('Ctrl+C'), C('platz2'), T('Ctrl+V')] },
       {
         t: 'Füge in die Fusszeile links deinen Namen und rechts das Datum ein. Das Datum soll sich automatisch aktualisieren.',
         s: [R(EINF), ...aus('FooterInsertGallery', 'Fußzeile bearbeiten'), Y('fuss', 'Mein Name', { frei: true }), T('Tab'), T('Tab'), R(FUSSR), K('DateAndTimeInsert'), K('dlg:format0'), K('dlg:Automatisch aktualisieren'), K('dlg:OK'), K('HeaderFooterClose')],
@@ -737,13 +744,13 @@ const THEMEN = [
   {
     id: 'reisen', nr: 4, name: 'Rund ums Reisen', lernziel: 'Ausrichtung, Einzug, Ersetzen, Rechtschreibung und Serienbrief', auftraege: [
       { dok: 'reisen', t: 'Speichere das Dokument unter dem Namen Reiseangebot.', s: speichernUnter('Reiseangebot') },
-      { t: 'Ändere die Schriftart im gesamten Text auf Calibri, 14 pt, und schalte kursiv aus.', s: [T('Strg+A'), ...schrift('Calibri'), ...grad(14), K('Italic')], merke: 'Strg + A markiert das ganze Dokument.' },
+      { t: 'Ändere die Schriftart im gesamten Text auf Calibri, 14 pt, und schalte kursiv aus.', s: [T('Ctrl+A'), ...schrift('Calibri'), ...grad(14), K('Italic')], merke: 'Ctrl + A markiert das ganze Dokument.' },
       { t: 'Ändere das Seitenformat von Querformat auf Hochformat.', s: [R(LAYOUT), ...aus('PageOrientationGallery', 'Hochformat')] },
       { t: 'Zentriere «Rund ums Reisen», formatiere die Überschrift fett, 18 pt, Blau, entferne die Unterstreichung und füge darunter eine Leerzeile ein.', s: [M('rund'), ...start('AlignCenter', 'Bold'), ...grad(18), ...farbe('Blau'), K('UnderlineGallery'), C('rund', 'ende'), T('Enter')] },
       { t: 'Formatiere die Absätze von «Bereiten Sie sich …» bis «… in den Traumurlaub zu starten.»: Blocksatz, Einzug links 2 cm, Einzug rechts 1 cm, Zeilenabstand 1.5.', s: [M('a1', 'a2'), ...start('AlignJustify'), ...links(2), ...rechts(1), R(START), ...aus('LineSpacingGallery', '1.5')] },
       { t: 'Füge nach «… in den Traumurlaub zu starten.» eine weitere Leerzeile ein.', s: [C('a2', 'ende'), T('Enter')] },
       { t: 'Weise den Ländernamen Aufzählungszeichen zu.', s: [M('l1', 'l3'), ...start('BulletsGalleryWord')] },
-      { t: 'Lösche die Leerzeilen unter «Marokko» und ersetze sie durch einen Abstand nach dem Absatz von 36 pt.', s: [...leerWeg('leer1'), T('Entf', { weg: 'leer2' }), C('l3'), ...nach(36)] },
+      { t: 'Lösche die Leerzeilen unter «Marokko» und ersetze sie durch einen Abstand nach dem Absatz von 36 pt.', s: [...leerWeg('leer1'), T('Delete', { weg: 'leer2' }), C('l3'), ...nach(36)] },
       { t: 'Ersetze den Namen Reisegern durch Rainer und weise «Fritz Rainer» die Schreibschrift Segoe Script zu.', s: [R(START), K('ReplaceDialog'), F('dlg:Suchen nach:', 'Reisegern'), F('dlg:Ersetzen durch:', 'Rainer'), K('dlg:Alle ersetzen'), K('meldung:OK'), K('dlg:X'), M('fritz'), ...schrift('Segoe Script')] },
       { t: 'Führe eine Rechtschreibprüfung durch und korrigiere den Tippfehler.', s: [R(PRUEF), K('QuickCheck'), K('editor:Planung'), K('editor:X')], merke: 'Lies jeden Vorschlag. Word irrt sich manchmal.' },
       { t: 'Stelle die automatische Silbentrennung ein.', s: [R(LAYOUT), ...aus('HyphenationMenu', 'Automatisch')] },
@@ -753,12 +760,12 @@ const THEMEN = [
       { t: 'Serienbrief: Starte den Seriendruck mit der Art Brief und verwende adressen.docx als Datenquelle.', s: [R(SEND), ...aus('MailMergeStartMailMergeMenu', 'Briefe'), ...aus('MailMergeSelectRecipients', 'Vorhandene Liste verwenden...'), K('datei:adressen.docx'), K('datei:Öffnen')] },
       {
         t: 'Ersetze «Adresse» durch die Felder Anrede, Vorname, Zuname, Strasse, PLZ und Ort. Achte auf die Leerzeichen zwischen den Feldern. Prüfe das Ergebnis mit der Vorschau.',
-        s: [M('adr'), T('Entf'), R(SEND), ...feldEin('Anrede'), T('Umschalt+Enter'), ...feldEin('Vorname'), T('Leertaste'), ...feldEin('Zuname'), T('Umschalt+Enter'), ...feldEin('Strasse'), T('Umschalt+Enter'), ...feldEin('PLZ'), T('Leertaste'), ...feldEin('Ort'), K('MailMergeResultsPreview')],
+        s: [M('adr'), T('Delete'), R(SEND), ...feldEin('Anrede'), T('Shift+Enter'), ...feldEin('Vorname'), T('Leertaste'), ...feldEin('Zuname'), T('Shift+Enter'), ...feldEin('Strasse'), T('Shift+Enter'), ...feldEin('PLZ'), T('Leertaste'), ...feldEin('Ort'), K('MailMergeResultsPreview')],
         merke: 'Ohne Leerzeichen zwischen den Feldern steht im Brief zum Beispiel «LeaMuster».'
       },
       { t: 'Erstelle ein Dokument mit allen Briefen und speichere es als Alle Reisebriefe.', s: [R(SEND), ...aus('MailMergeFinishAndMergeMenu', 'Einzelne Dokumente bearbeiten...'), K('dlg:Alle'), K('dlg:OK'), ...speichernUnter('Alle Reisebriefe')], merke: 'Word erstellt ein neues Dokument und nennt es zuerst «Serienbriefe1».' },
       { t: 'Drucke nur zwei Seiten aus. Verwende den Drucker Microsoft Print to PDF.', s: [K('FileTabButton'), K('nav:Drucken'), K('bs:Microsoft Print to PDF'), F('bs:Seiten:', '1-2'), K('bs:Drucken')], merke: 'Der Trainer druckt nichts. In Word fragt dieser Drucker, wo die PDF-Datei gespeichert werden soll.' },
-      { t: 'Speichere das Hauptdokument und schliesse Word.', s: [I('Wechsle in Word zurück zum Hauptdokument «Reiseangebot». Der Trainer macht das für dich.', 'hauptdok'), T('Strg+S')], merke: 'Word schliesst du oben rechts mit dem X. Geschafft, Übung 4 ist fertig.' },
+      { t: 'Speichere das Hauptdokument und schliesse Word.', s: [I('Wechsle in Word zurück zum Hauptdokument «Reiseangebot». Der Trainer macht das für dich.', 'hauptdok'), T('Ctrl+S')], merke: 'Word schliesst du oben rechts mit dem X. Geschafft, Übung 4 ist fertig.' },
     ],
   },
 ];
@@ -800,7 +807,7 @@ const MENUES = {
 const LISTEN = [['Ohne', ''], ['Aufgezählt, Symbol 61485', '–'], ['Aufgezählt, Symbol 61655', '·'], ['Aufgezählt, Ausgefüllter Kreis', '●'],
   ['Aufgezählt, Nicht ausgefüllter Kreis', '○'], ['Aufgezählt, Ausgefülltes Quadrat', '■'], ['Aufgezählt, Vier kleine Karos', '❖'],
   ['Aufgezählt, Nicht ausgefüllter Pfeil', '➢'], ['Aufgezählt, Häkchen', '✓']];
-const TASTEN = ['Entf', 'Tab', 'Enter', 'Umschalt+Enter', 'Leertaste', 'Strg+A', 'Strg+C', 'Strg+V', 'Strg+S'];
+const TASTEN = ['Delete', 'Tab', 'Enter', 'Shift+Enter', 'Leertaste', 'Ctrl+A', 'Ctrl+C', 'Ctrl+V', 'Ctrl+S'];
 const FELDNAMEN = { ParagraphIndentLeft: 'Links:', ParagraphIndentRight: 'Rechts:', ParagraphSpacingBefore: 'Vor:', ParagraphSpacingAfter: 'Nach:', ShapeHeight: 'Höhe:', ShapeWidth: 'Breite:' };
 
 let S = null;                 // Zustand von Word
@@ -853,7 +860,7 @@ function variante() {
     case 202: return leer(v('ort','betreff'));
     case 203: {
       const p = v('name','firma');
-      return neu('Entferne die Leerzeichen vor '+q(p)+'. Formatiere diese Zeile in '+font+', '+n+' pt. Setze den Abstand davor auf '+n+' pt.',C(p,'anfang'),T('Entf',{bis:p}),M(p),...schrift(font),...grad(n),...vor(n));
+      return neu('Entferne die Leerzeichen vor '+q(p)+'. Formatiere diese Zeile in '+font+', '+n+' pt. Setze den Abstand davor auf '+n+' pt.',C(p,'anfang'),T('Delete',{bis:p}),M(p),...schrift(font),...grad(n),...vor(n));
     }
     case 204: {
       const p=v('firma','b1'), b=v('fort','b3');
@@ -903,7 +910,7 @@ function variante() {
     case 314: {
       const p=v('termine','weitere');
       S.dok.absaetze.splice(index(p),0,{id:'ziel',t:'',f:{}});
-      return neu('Kopiere das Bild von oben in die Leerzeile direkt vor '+q(p)+'.',BILD('platz'),T('Strg+C'),C('ziel'),T('Strg+V'));
+      return neu('Kopiere das Bild von oben in die Leerzeile direkt vor '+q(p)+'.',BILD('platz'),T('Ctrl+C'),C('ziel'),T('Ctrl+V'));
     }
     case 315: {
       const t=v('Reiseplan','Route 66');
@@ -939,7 +946,7 @@ function variante() {
     }
     case 416: {
       const felder=v(['Vorname','Zuname'],['PLZ','Ort']);
-      return neu('Ersetze «Adresse» durch die Serienfelder '+felder.join(' und ')+' mit einem Leerzeichen dazwischen. Schalte die Vorschau ein.',M('adr'),T('Entf'),R(SEND),...feldEin(felder[0]),T('Leertaste'),...feldEin(felder[1]),K('MailMergeResultsPreview'));
+      return neu('Ersetze «Adresse» durch die Serienfelder '+felder.join(' und ')+' mit einem Leerzeichen dazwischen. Schalte die Vorschau ein.',M('adr'),T('Delete'),R(SEND),...feldEin(felder[0]),T('Leertaste'),...feldEin(felder[1]),K('MailMergeResultsPreview'));
     }
     case 417: tausche('Alle Reisebriefe','Klassenbriefe','Elternbriefe'); break;
     case 418: {
@@ -1029,6 +1036,7 @@ function fertigMit(s, w, z) {
   ausfuehren(s, w, z);
   const erledigt=schrittErfuellt(s);
   if (erledigt) {
+    $('#kappe').hidden=true;
     L.schritt++;
     L.tipp = 0;
     ueberspringe();
@@ -1230,10 +1238,10 @@ function dialogKlick(z, name) {
 }
 function taste(z) {
   const p = S.cursor && absatz(S.cursor.id);
-  if (z === 'Strg+A') { S.auswahl = S.dok.absaetze.filter(q => !q.umbruch).map(q => q.id); S.cursor = null; bildWeg(); }
-  else if (z === 'Strg+C') { if (S.bildAktiv) S.ablage = kopie(absatz(S.bildAktiv).bild); }
-  else if (z === 'Strg+V') { if (p && S.ablage) p.bild = kopie(S.ablage); }
-  else if (z === 'Entf') {
+  if (z === 'Ctrl+A') { S.auswahl = S.dok.absaetze.filter(q => !q.umbruch).map(q => q.id); S.cursor = null; bildWeg(); }
+  else if (z === 'Ctrl+C') { if (S.bildAktiv) S.ablage = kopie(absatz(S.bildAktiv).bild); }
+  else if (z === 'Ctrl+V') { if (p && S.ablage) p.bild = kopie(S.ablage); }
+  else if (z === 'Delete') {
     if (S.auswahl.length === 1) {
       const q = absatz(S.auswahl[0]);
       q.t = ''; S.auswahl = []; S.cursor = { id: q.id, pos: 0 };
@@ -1253,7 +1261,7 @@ function taste(z) {
     const neu = { id: 'neu' + (++zaehler), t: '', f: kopie(p.f) };
     S.dok.absaetze.splice(index(p.id) + 1, 0, neu);
     S.cursor = { id: neu.id, pos: 0 };
-  } else if (z === 'Umschalt+Enter') einsetzen('\n');
+  } else if (z === 'Shift+Enter') einsetzen('\n');
   else if (z === 'Leertaste') einsetzen(' ');
 }
 const TUN = {
@@ -1367,7 +1375,7 @@ function beschreibe(s) {
       if (s.ort.startsWith('luecke')) { const i = +s.ort.slice(6); return 'Klicke zwischen ' + q(p.teile[i]) + ' und ' + q(p.teile[i + 1]) + '.'; }
       return 'Klicke in die Zeile ' + q(n) + '.';
     }
-    case 'taste': return s.bis ? 'Drücke Entf, bis die Zeichen am Anfang weg sind.' : 'Drücke ' + s.z.replace('+', ' + ') + '.';
+    case 'taste': return s.bis ? 'Drücke mehrmals Delete (Entfernen) oben rechts, bis die Zeichen am Anfang weg sind.' : 'Drücke ' + s.z.replace('+', ' + ') + '.';
     case 'tippe': return s.frei ? 'Tippe deinen Namen.' : 'Tippe den Text ' + q(s.w) + '.';
     case 'bild': return 'Klicke auf das Bild.';
     case 'ziehen': return 'Ziehe das Bild mit der Maus in die rechte obere Ecke.';
@@ -1376,7 +1384,7 @@ function beschreibe(s) {
       if (/^(dlg|datei|bs):/.test(s.z)) return 'Klicke ins Feld ' + q(nameVon(s.z)) + ' und tippe ' + q(s.w) + '.';
       const b = imBand(s.z);
       const bei = /Indent/.test(s.z) ? ' bei Einzug' : /Spacing/.test(s.z) ? ' bei Abstand' : '';
-      return 'Gruppe ' + q(b.g.name) + ': Klicke' + bei + ' ins Feld ' + q((FELDNAMEN[s.z] || b.b.name).replace(':', '')) + ', tippe ' + q(s.w) + ' und drücke Enter.';
+      return 'Gruppe ' + q(b.g.name) + ': Klicke' + bei + ' ins Feld ' + q((FELDNAMEN[s.z] || b.b.name).replace(':', '')) + ', tippe ' + q(s.w) + ' und drücke Enter (↵).';
     }
     case 'klick': return beschreibeKlick(s.z, q);
   }
@@ -2011,17 +2019,17 @@ function vorzeigen(s){
  const q=t=>'«'+html(t)+'»';
  if(s.a==='info')return html(s.t);
  if(s.a==='taste'){
-   if(s.bis)return 'Ich drücke mehrmals Entf, bis die Leerzeichen weg sind.';
+   if(s.bis)return 'Ich drücke mehrmals Delete, bis die Leerzeichen weg sind.';
    const [a,b]=s.z.split('+');
-   return b?'Ich halte '+a+' gedrückt und drücke dazu '+b+'.':'Ich drücke die Taste '+a+'.';
+   return b?'Ich halte '+tastenName(a)+' gedrückt und drücke '+tastenName(b)+'.':'Ich drücke '+tastenName(a)+'.';
  }
  if(s.a==='ziehen')return 'Ich halte die linke Maustaste gedrückt und ziehe das Bild nach rechts oben.';
  if(s.a==='feld'){
    const n=FELDNAMEN[s.z]||nameVon(s.z);
-   const ende=/^(dlg|datei|bs):/.test(s.z)?'.':' und drücke Enter.';
+   const ende=/^(dlg|datei|bs):/.test(s.z)?'.':' und drücke Enter (↵).';
    return 'Ich tippe '+q(s.w)+' in das Feld '+q(n.replace(/:$/,''))+ende;
  }
- if(s.a==='tippe')return 'Ich tippe '+q(s.w)+' in die Fusszeile und drücke Enter.';
+ if(s.a==='tippe')return 'Ich tippe '+q(s.w)+' in die Fusszeile und drücke Enter (↵).';
  if(s.a==='klick'){
    if(s.z==='ParagraphMarks')return 'Ich klicke auf ¶. So blende ich die Formatierungszeichen '+(S.zeichen?'aus.':'ein.');
    if(s.z==='dlg:Alle')return 'Ich wähle «Alle», damit jeder einen Brief bekommt.';
@@ -2051,13 +2059,13 @@ function anweisung(s,ausfuehrlich=true){
    }
  }
  if(s.a==='taste'){
-   if(s.bis)return 'Drücke Entf, bis die Leerzeichen am Anfang weg sind.';
+   if(s.bis)return 'Drücke mehrmals Delete (Entfernen) oben rechts, bis die Leerzeichen am Anfang weg sind.';
    const [a,b]=s.z.split('+');
-   if(b)return 'Halte '+a+' gedrückt und drücke dazu '+b+'.';
-   if(s.weg)return 'Drücke die Taste Entf. Damit löschst du die leere Zeile.';
-   return 'Drücke die Taste '+a+'.';
+   if(b)return 'Halte '+tastenName(a)+' gedrückt und drücke '+tastenName(b)+'.';
+   if(s.weg)return 'Drücke Delete (Entfernen) oben rechts. Damit löschst du die leere Zeile.';
+   return 'Drücke '+tastenName(a)+'.';
  }
- if(s.a==='tippe')return 'Tippe '+(s.frei?'deinen Namen':q(s.w))+' in die Fusszeile und drücke Enter.';
+ if(s.a==='tippe')return 'Tippe '+(s.frei?'deinen Namen':q(s.w))+' in die Fusszeile und drücke Enter (↵).';
  if(s.a==='ziehen')return 'Halte die linke Maustaste gedrückt. Ziehe das Bild nach rechts oben und lass los.';
  if(s.a==='markiere'&&s.z!=='fuss'){
    const bereich=s.z===s.b?q(kurz(s.z)):'von '+q(kurz(s.z))+' bis '+q(kurz(s.b));
@@ -2067,8 +2075,8 @@ function anweisung(s,ausfuehrlich=true){
  if(s.a==='klick'&&s.z==='Italic')return 'Klicke oben auf das schräge K für Kursivschrift.';
  if(s.a==='klick'&&s.z==='UnderlineGallery')return 'Klicke oben auf das unterstrichene U.';
  if(s.a==='reiter')return 'Klicke oben auf '+q(BAND.find(r=>r.id===s.z).name)+'.';
- if(s.a==='feld'&&s.z==='Font')return 'Klicke in das Feld mit der Schriftart. Tippe '+q(s.w)+' und drücke Enter.';
- if(s.a==='feld'&&s.z==='FontSize')return 'Klicke neben der Schriftart auf die Zahl. Tippe '+q(s.w)+' und drücke Enter.';
+ if(s.a==='feld'&&s.z==='Font')return 'Klicke in das Feld mit der Schriftart. Tippe '+q(s.w)+' und drücke Enter (↵).';
+ if(s.a==='feld'&&s.z==='FontSize')return 'Klicke neben der Schriftart auf die Zahl. Tippe '+q(s.w)+' und drücke Enter (↵).';
  if(s.a==='klick'&&s.z==='ParagraphDialog')return 'Klicke bei «Absatz» ganz unten rechts auf den kleinen Pfeil ↘.';
  if(s.a==='klick'&&s.z==='FontDialog')return 'Klicke bei «Schriftart» ganz unten rechts auf den kleinen Pfeil ↘.';
  const t=s.satz;
@@ -2127,7 +2135,7 @@ function zeichneCoach(){
 
 
 
-const wissen=[[["Formatierungszeichen", "In Word sind Leerzeichen, Absatzenden und Tabstopps normalerweise unsichtbar. Mit dem Zeichen ¶ kannst du sie einblenden. So erkennst du zum Beispiel, warum eine Zeile zu weit rechts beginnt. Diese Zeichen werden nicht mitgedruckt."], ["Leere Absätze erkennen", "Ein ¶ allein auf einer Zeile zeigt einen leeren Absatz. Wenn du ihn löschst, rückt der Text darunter nach oben."], ["Leerzeichen und Schrift", "Die Punkte vor einem Namen sind zusätzliche Leerzeichen. Entferne sie am Zeilenanfang mit Entf. Schriftart und Schriftgrösse ändern danach das Aussehen der markierten Buchstaben."], ["Rechtsbündig ausrichten", "Bei rechtsbündigem Text enden alle Zeilen am rechten Rand. Markiere alle Adresszeilen zusammen, damit sie eine gerade Kante bilden."], ["Abstand vor und nach dem Absatz", "Ein Absatz kann oben und unten Platz bekommen. Der Abstand wird in Punkten (pt) gemessen und bleibt am Absatz, auch wenn du etwas einfügst."], ["Eine Zeile rechts platzieren", "Die Ausrichtung gilt für den ganzen Absatz. Deshalb genügt ein Klick in die Zeile mit Ort und Datum."], ["Fett statt unterstrichen", "Eine Unterstreichung zieht eine Linie unter den Text. Fettdruck macht die Buchstaben kräftiger. Ein erneuter Klick auf eine aktive Funktion schaltet sie wieder aus."], ["Die Anrede absetzen", "«Vor» bestimmt die Lücke über der Anrede, «Nach» die Lücke darunter. So kannst du der Anrede oben mehr Platz geben als unten."], ["Absätze auf einmal ändern", "Wenn du mehrere Absätze markierst, gilt der neue Abstand für jeden davon. So werden die Lücken im Brief gleich gross."], ["Platz für die Unterschrift", "Zwischen Gruss und Name brauchst du Platz zum Unterschreiben. Der Abstand nach der Grusszeile lässt sich genau einstellen."], ["Kursiv schreiben", "Kursive Schrift ist nach rechts geneigt. Ziehe mit gedrückter linker Maustaste über alle Zeilen, die du gemeinsam hervorheben möchtest."], ["Deine Bewerbung", "Im eigenen Word-Dokument ersetzt du die Platzhalter durch deine Angaben. Im Trainer musst du keine persönlichen Daten eingeben."], ["Überschriften ordnen", "Eine Formatvorlage gibt dem Text ein einheitliches Aussehen und eine Aufgabe. «Überschrift 1» beginnt ein Hauptkapitel. «Überschrift 2» gehört zu einem Unterkapitel."], ["Eine Aussage hervorheben", "Fette Buchstaben fallen beim Lesen auf. Markiere nur den Satz, der besonders wichtig ist."], ["Eine Liste erstellen", "Aufzählungszeichen machen aus mehreren Absätzen eine Liste. Word setzt das Zeichen vor jeden markierten Absatz."], ["Einen Link setzen", "Ein Link verbindet sichtbaren Text mit einer Internetadresse. Wer später den Text anklickt, kann damit die verknüpfte Seite öffnen."], ["Eine Quelle in der Fusszeile", "Die Fusszeile ist der Bereich am unteren Seitenrand. Dort kannst du eine Quelle eintragen und verlinken. Sie erscheint dann auch auf weiteren Seiten desselben Abschnitts."], ["Einzug statt Tabstopps", "Ein Tabstopp bewegt den Schreibpunkt zur nächsten Position. Ein linker Einzug verschiebt den ganzen Absatz, auch wenn er über mehrere Zeilen geht."], ["Dein Lebenslauf", "In deinem eigenen Word-Dokument ergänzt du deine Angaben. Kontrolliere danach, ob die Zeilen noch sauber untereinander stehen."]], [["Eine Überschrift gestalten", "Zentrieren setzt den Titel in die Mitte. Kapitälchen zeigen kleine Buchstaben als kleinere Grossbuchstaben. Die eigentlichen Grossbuchstaben bleiben grösser."], ["Abstand im Absatzfenster", "Der kleine Pfeil unten rechts in der Gruppe «Absatz» öffnet weitere Einstellungen. Mit «Nach» bestimmst du den freien Platz unter der Überschrift."], ["Ein Bild einfügen", "Das Bild erscheint an der Stelle, an der der Schreibpunkt blinkt. Wenn das Bild ausgewählt ist, siehst du das Register «Bildformat». Dort stellst du die Breite ein."], ["Texteffekte ausprobieren", "Texteffekte können Buchstaben zum Beispiel einen Schatten oder einen Umriss geben. Wähle einen Effekt, bei dem die Überschrift gut lesbar bleibt."], ["Aufzählungen mit Pfeilen", "Neben der Schaltfläche für Aufzählungen öffnet ein kleiner Pfeil die Auswahl der Zeichen. Dort kannst du für beide Absätze dasselbe Symbol wählen."], ["Eine Zwischenüberschrift", "Eine grössere, fette Zeile gliedert den Text. Die Schriftgrösse wird in Punkten angegeben. Die Abkürzung dafür ist «pt»."], ["Blocksatz", "Beim Blocksatz richtet Word den Text links und rechts am Rand aus. Dazu verändert es die Abstände zwischen den Wörtern. Die letzte Zeile bleibt meist kürzer."], ["Schriftfarbe und Schattierung", "Die Schriftfarbe färbt die Buchstaben. Die Schattierung färbt die Fläche dahinter. Achte darauf, dass der Text gut lesbar bleibt."], ["Eine neue Seite beginnen", "Ein Seitenumbruch schiebt den folgenden Text auf die nächste Seite. Er bleibt auch dann an der richtigen Stelle, wenn du weiter oben etwas ergänzt."], ["Einen Rahmen setzen", "Ein Aussenrahmen umschliesst die markierten Absätze gemeinsam. Markiere beide Zeilen, bevor du die Rahmenlinie auswählst."], ["Schriftart und Grösse", "Die Schriftart bestimmt die Form der Buchstaben. Die Zahl daneben bestimmt ihre Grösse. Beide Einstellungen gelten für die Markierung."], ["Spalten mit Tabstopps", "Die Tabulatortaste ↹ springt zur nächsten festen Position. Dadurch stehen die Angaben untereinander, auch wenn sie unterschiedlich lang sind."], ["Adresszeilen zentrieren", "Zentrierte Zeilen teilen sich dieselbe Mitte. Markiere beide Zeilen gemeinsam, damit auch Schriftart und Kapitälchen zusammenpassen."], ["Ein Bild kopieren", "Strg und C kopieren das ausgewählte Bild in die Zwischenablage. Klicke danach an den Zielort. Mit Strg und V fügst du dort eine Kopie ein."], ["Ein Datum, das sich aktualisiert", "In der Fusszeile erreichst du mit zwei Tabstopps den rechten Rand. Ein automatisch aktualisiertes Datumsfeld kann beim Öffnen des Dokuments das aktuelle Datum anzeigen."], ["Einen Text mit einer Webseite verbinden", "Du kannst eine lange Adresse hinter einem kurzen Text hinterlegen. Im Dokument bleibt der gut lesbare Text sichtbar."], ["Eine Vorlage verwenden", "Eine Vorlage ist ein vorbereitetes Dokument. Du erstellst daraus eine eigene Datei und gibst ihr einen Namen. Der Trainer überspringt die Suche im Internet."]], [["Unter einem neuen Namen speichern", "Mit «Speichern unter» legst du eine eigene Datei an. So kannst du am Reiseangebot arbeiten und die Ausgangsdatei behalten."], ["Den ganzen Text formatieren", "Halte Strg gedrückt und tippe A. Damit markierst du das ganze Dokument. Die neue Schrift gilt dann für den gesamten markierten Text."], ["Hochformat und Querformat", "Im Hochformat ist die Seite höher als breit. Im Querformat ist sie breiter als hoch. Die Ausrichtung findest du im Register «Layout»."], ["Den Titel hervorheben", "Ein Titel soll sich vom übrigen Text abheben. Formatiere zuerst den Titel. Setze den Schreibpunkt danach ans Ende, bevor du Enter drückst."], ["Einzug und Zeilenabstand", "Die Einzüge bestimmen, wie weit der Text vom linken und rechten Rand entfernt ist. Der Zeilenabstand bestimmt den Platz zwischen den Zeilen innerhalb des Absatzes."], ["Einen Absatz einfügen", "Enter beginnt an der Stelle des Schreibpunkts einen neuen Absatz. Steht der Schreibpunkt am Ende der Zeile, bleibt der bisherige Satz zusammen."], ["Länder als Liste", "Jeder Ländername steht in einem eigenen Absatz. Mit einem Klick kannst du vor alle markierten Länder ein Aufzählungszeichen setzen."], ["Eine Lücke genau einstellen", "Leere Absätze erkennst du an einer Zeile ohne Text. Ersetze die Lücke durch einen festen Abstand nach dem letzten Ländernamen."], ["Suchen und ersetzen", "Word sucht nach einem Wort und ersetzt es durch ein anderes. Prüfe beide Namen genau, bevor du «Alle ersetzen» wählst."], ["Die Rechtschreibung prüfen", "Der Editor zeigt mögliche Fehler und passende Vorschläge. Lies den Satz und prüfe, welcher Vorschlag wirklich passt."], ["Automatische Silbentrennung", "Wenn ein langes Wort nicht mehr in die Zeile passt, kann Word es am Zeilenende trennen. So entstehen weniger grosse Lücken im Text."], ["Ein Bild frei verschieben", "Mit dem Textumbruch «Vor den Text» kannst du das Bild frei bewegen. Halte beim Ziehen die linke Maustaste gedrückt und lass sie erst am Ziel los."], ["Rahmen und Hintergrund", "Der Rahmen zeichnet eine Linie um den Absatz. Die Schattierung füllt die Fläche darin mit Farbe."], ["Eine Formatvorlage anwenden", "Eine Formatvorlage bündelt mehrere Einstellungen, etwa Farbe und Schriftstärke. Ein Klick genügt, um sie zusammen anzuwenden."], ["Ein Brief für viele Personen", "Beim Serienbrief bleibt der Brieftext gleich. Die Namen und Adressen stammen aus einer Liste. Diese Liste heisst Datenquelle."], ["Serienfelder einsetzen", "Ein Serienfeld ist ein Platzhalter für eine Angabe aus der Liste. In der Vorschau siehst du die echten Einträge. Leerzeichen und Zeilenwechsel setzt du selbst."], ["Einzelne Briefe erzeugen", "Beim Zusammenführen erstellt Word für jede Person aus der Liste einen Brief. Du speicherst die fertigen Briefe gemeinsam in einer neuen Datei."], ["Bestimmte Seiten drucken", "Im Feld «Seiten» kannst du einzelne Seiten oder einen Bereich wie 1-2 angeben. Der PDF-Drucker erzeugt in Word eine Datei. Im Trainer wird der Druck nur nachgespielt."], ["Das Hauptdokument sichern", "Das Hauptdokument enthält die Platzhalter. Speichere es, damit du später mit einer anderen Adressliste neue Briefe erstellen kannst."]]];
+const wissen=[[["Formatierungszeichen", "In Word sind Leerzeichen, Absatzenden und Tabstopps normalerweise unsichtbar. Mit dem Zeichen ¶ kannst du sie einblenden. So erkennst du zum Beispiel, warum eine Zeile zu weit rechts beginnt. Diese Zeichen werden nicht mitgedruckt."], ["Leere Absätze erkennen", "Ein ¶ allein auf einer Zeile zeigt einen leeren Absatz. Wenn du ihn löschst, rückt der Text darunter nach oben."], ["Leerzeichen und Schrift", "Die Punkte vor einem Namen sind zusätzliche Leerzeichen. Entferne sie am Zeilenanfang mit Delete. Schriftart und Schriftgrösse ändern danach das Aussehen der markierten Buchstaben."], ["Rechtsbündig ausrichten", "Bei rechtsbündigem Text enden alle Zeilen am rechten Rand. Markiere alle Adresszeilen zusammen, damit sie eine gerade Kante bilden."], ["Abstand vor und nach dem Absatz", "Ein Absatz kann oben und unten Platz bekommen. Der Abstand wird in Punkten (pt) gemessen und bleibt am Absatz, auch wenn du etwas einfügst."], ["Eine Zeile rechts platzieren", "Die Ausrichtung gilt für den ganzen Absatz. Deshalb genügt ein Klick in die Zeile mit Ort und Datum."], ["Fett statt unterstrichen", "Eine Unterstreichung zieht eine Linie unter den Text. Fettdruck macht die Buchstaben kräftiger. Ein erneuter Klick auf eine aktive Funktion schaltet sie wieder aus."], ["Die Anrede absetzen", "«Vor» bestimmt die Lücke über der Anrede, «Nach» die Lücke darunter. So kannst du der Anrede oben mehr Platz geben als unten."], ["Absätze auf einmal ändern", "Wenn du mehrere Absätze markierst, gilt der neue Abstand für jeden davon. So werden die Lücken im Brief gleich gross."], ["Platz für die Unterschrift", "Zwischen Gruss und Name brauchst du Platz zum Unterschreiben. Der Abstand nach der Grusszeile lässt sich genau einstellen."], ["Kursiv schreiben", "Kursive Schrift ist nach rechts geneigt. Ziehe mit gedrückter linker Maustaste über alle Zeilen, die du gemeinsam hervorheben möchtest."], ["Deine Bewerbung", "Im eigenen Word-Dokument ersetzt du die Platzhalter durch deine Angaben. Im Trainer musst du keine persönlichen Daten eingeben."], ["Überschriften ordnen", "Eine Formatvorlage gibt dem Text ein einheitliches Aussehen und eine Aufgabe. «Überschrift 1» beginnt ein Hauptkapitel. «Überschrift 2» gehört zu einem Unterkapitel."], ["Eine Aussage hervorheben", "Fette Buchstaben fallen beim Lesen auf. Markiere nur den Satz, der besonders wichtig ist."], ["Eine Liste erstellen", "Aufzählungszeichen machen aus mehreren Absätzen eine Liste. Word setzt das Zeichen vor jeden markierten Absatz."], ["Einen Link setzen", "Ein Link verbindet sichtbaren Text mit einer Internetadresse. Wer später den Text anklickt, kann damit die verknüpfte Seite öffnen."], ["Eine Quelle in der Fusszeile", "Die Fusszeile ist der Bereich am unteren Seitenrand. Dort kannst du eine Quelle eintragen und verlinken. Sie erscheint dann auch auf weiteren Seiten desselben Abschnitts."], ["Einzug statt Tabstopps", "Ein Tabstopp bewegt den Schreibpunkt zur nächsten Position. Ein linker Einzug verschiebt den ganzen Absatz, auch wenn er über mehrere Zeilen geht."], ["Dein Lebenslauf", "In deinem eigenen Word-Dokument ergänzt du deine Angaben. Kontrolliere danach, ob die Zeilen noch sauber untereinander stehen."]], [["Eine Überschrift gestalten", "Zentrieren setzt den Titel in die Mitte. Kapitälchen zeigen kleine Buchstaben als kleinere Grossbuchstaben. Die eigentlichen Grossbuchstaben bleiben grösser."], ["Abstand im Absatzfenster", "Der kleine Pfeil unten rechts in der Gruppe «Absatz» öffnet weitere Einstellungen. Mit «Nach» bestimmst du den freien Platz unter der Überschrift."], ["Ein Bild einfügen", "Das Bild erscheint an der Stelle, an der der Schreibpunkt blinkt. Wenn das Bild ausgewählt ist, siehst du das Register «Bildformat». Dort stellst du die Breite ein."], ["Texteffekte ausprobieren", "Texteffekte können Buchstaben zum Beispiel einen Schatten oder einen Umriss geben. Wähle einen Effekt, bei dem die Überschrift gut lesbar bleibt."], ["Aufzählungen mit Pfeilen", "Neben der Schaltfläche für Aufzählungen öffnet ein kleiner Pfeil die Auswahl der Zeichen. Dort kannst du für beide Absätze dasselbe Symbol wählen."], ["Eine Zwischenüberschrift", "Eine grössere, fette Zeile gliedert den Text. Die Schriftgrösse wird in Punkten angegeben. Die Abkürzung dafür ist «pt»."], ["Blocksatz", "Beim Blocksatz richtet Word den Text links und rechts am Rand aus. Dazu verändert es die Abstände zwischen den Wörtern. Die letzte Zeile bleibt meist kürzer."], ["Schriftfarbe und Schattierung", "Die Schriftfarbe färbt die Buchstaben. Die Schattierung färbt die Fläche dahinter. Achte darauf, dass der Text gut lesbar bleibt."], ["Eine neue Seite beginnen", "Ein Seitenumbruch schiebt den folgenden Text auf die nächste Seite. Er bleibt auch dann an der richtigen Stelle, wenn du weiter oben etwas ergänzt."], ["Einen Rahmen setzen", "Ein Aussenrahmen umschliesst die markierten Absätze gemeinsam. Markiere beide Zeilen, bevor du die Rahmenlinie auswählst."], ["Schriftart und Grösse", "Die Schriftart bestimmt die Form der Buchstaben. Die Zahl daneben bestimmt ihre Grösse. Beide Einstellungen gelten für die Markierung."], ["Spalten mit Tabstopps", "Die Tabulatortaste ↹ springt zur nächsten festen Position. Dadurch stehen die Angaben untereinander, auch wenn sie unterschiedlich lang sind."], ["Adresszeilen zentrieren", "Zentrierte Zeilen teilen sich dieselbe Mitte. Markiere beide Zeilen gemeinsam, damit auch Schriftart und Kapitälchen zusammenpassen."], ["Ein Bild kopieren", "Ctrl und C kopieren das ausgewählte Bild in die Zwischenablage. Klicke danach an den Zielort. Mit Ctrl und V fügst du dort eine Kopie ein."], ["Ein Datum, das sich aktualisiert", "In der Fusszeile erreichst du mit zwei Tabstopps den rechten Rand. Ein automatisch aktualisiertes Datumsfeld kann beim Öffnen des Dokuments das aktuelle Datum anzeigen."], ["Einen Text mit einer Webseite verbinden", "Du kannst eine lange Adresse hinter einem kurzen Text hinterlegen. Im Dokument bleibt der gut lesbare Text sichtbar."], ["Eine Vorlage verwenden", "Eine Vorlage ist ein vorbereitetes Dokument. Du erstellst daraus eine eigene Datei und gibst ihr einen Namen. Der Trainer überspringt die Suche im Internet."]], [["Unter einem neuen Namen speichern", "Mit «Speichern unter» legst du eine eigene Datei an. So kannst du am Reiseangebot arbeiten und die Ausgangsdatei behalten."], ["Den ganzen Text formatieren", "Halte Ctrl gedrückt und tippe A. Damit markierst du das ganze Dokument. Die neue Schrift gilt dann für den gesamten markierten Text."], ["Hochformat und Querformat", "Im Hochformat ist die Seite höher als breit. Im Querformat ist sie breiter als hoch. Die Ausrichtung findest du im Register «Layout»."], ["Den Titel hervorheben", "Ein Titel soll sich vom übrigen Text abheben. Formatiere zuerst den Titel. Setze den Schreibpunkt danach ans Ende, bevor du Enter drückst."], ["Einzug und Zeilenabstand", "Die Einzüge bestimmen, wie weit der Text vom linken und rechten Rand entfernt ist. Der Zeilenabstand bestimmt den Platz zwischen den Zeilen innerhalb des Absatzes."], ["Einen Absatz einfügen", "Enter beginnt an der Stelle des Schreibpunkts einen neuen Absatz. Steht der Schreibpunkt am Ende der Zeile, bleibt der bisherige Satz zusammen."], ["Länder als Liste", "Jeder Ländername steht in einem eigenen Absatz. Mit einem Klick kannst du vor alle markierten Länder ein Aufzählungszeichen setzen."], ["Eine Lücke genau einstellen", "Leere Absätze erkennst du an einer Zeile ohne Text. Ersetze die Lücke durch einen festen Abstand nach dem letzten Ländernamen."], ["Suchen und ersetzen", "Word sucht nach einem Wort und ersetzt es durch ein anderes. Prüfe beide Namen genau, bevor du «Alle ersetzen» wählst."], ["Die Rechtschreibung prüfen", "Der Editor zeigt mögliche Fehler und passende Vorschläge. Lies den Satz und prüfe, welcher Vorschlag wirklich passt."], ["Automatische Silbentrennung", "Wenn ein langes Wort nicht mehr in die Zeile passt, kann Word es am Zeilenende trennen. So entstehen weniger grosse Lücken im Text."], ["Ein Bild frei verschieben", "Mit dem Textumbruch «Vor den Text» kannst du das Bild frei bewegen. Halte beim Ziehen die linke Maustaste gedrückt und lass sie erst am Ziel los."], ["Rahmen und Hintergrund", "Der Rahmen zeichnet eine Linie um den Absatz. Die Schattierung füllt die Fläche darin mit Farbe."], ["Eine Formatvorlage anwenden", "Eine Formatvorlage bündelt mehrere Einstellungen, etwa Farbe und Schriftstärke. Ein Klick genügt, um sie zusammen anzuwenden."], ["Ein Brief für viele Personen", "Beim Serienbrief bleibt der Brieftext gleich. Die Namen und Adressen stammen aus einer Liste. Diese Liste heisst Datenquelle."], ["Serienfelder einsetzen", "Ein Serienfeld ist ein Platzhalter für eine Angabe aus der Liste. In der Vorschau siehst du die echten Einträge. Leerzeichen und Zeilenwechsel setzt du selbst."], ["Einzelne Briefe erzeugen", "Beim Zusammenführen erstellt Word für jede Person aus der Liste einen Brief. Du speicherst die fertigen Briefe gemeinsam in einer neuen Datei."], ["Bestimmte Seiten drucken", "Im Feld «Seiten» kannst du einzelne Seiten oder einen Bereich wie 1-2 angeben. Der PDF-Drucker erzeugt in Word eine Datei. Im Trainer wird der Druck nur nachgespielt."], ["Das Hauptdokument sichern", "Das Hauptdokument enthält die Platzhalter. Speichere es, damit du später mit einer anderen Adressliste neue Briefe erstellen kannst."]]];
 const startDialog=$('#einstieg');
 function erklaeren(){
  const [titel,grund]=wissen[thema().nr-2][L.auftrag];
@@ -2351,20 +2359,73 @@ async function klickeAuf(e){
  await warte(lupe.hidden?360:900);
  await druecke(e);
 }
+function tastenName(a){
+ return ({Ctrl:'Ctrl (Steuerung)',Shift:'Shift (⇧, Umschalttaste)',Enter:'Enter (↵)',Delete:'Delete (Entfernen) oben rechts',Tab:'Tab (↹) links neben Q',Leertaste:'die lange Leertaste'})[a]||a;
+}
+function yogaPlan(){
+ let out='<svg viewBox="0 0 750 296" aria-hidden="true">';
+ function key(x,y,w,h,id,label=id){
+   const enter=id==='Enter',size=enter||id==='Shift'||id==='Tab'?30:label.length>4?14:label.length>2?16:21;
+   out+='<g data-key="'+html(id)+'">'+(enter?'<path d="M677 89 H747 V181 H690 V135 H677 Z"/>':'<rect x="'+(x+2)+'" y="'+(y+2)+'" width="'+(w-5)+'" height="'+(h-5)+'" rx="6"/>')+
+    '<text x="'+(x+w/2)+'" y="'+(y+h/2+size*.34)+'" font-size="'+size+'">'+html(label)+'</text></g>';
+ }
+ function row(y,keys){
+  let x=0;
+  for(const k of keys){
+   const [id,w=50,label]=Array.isArray(k)?k:[k];key(x,y,w,49,id,label);x+=w;
+  }
+ }
+ let x=0;
+ for(const id of ['Esc',...Array.from({length:12},(_,i)=>'F'+(i+1)),'Home','End','Insert','Delete']){
+   const w=id==='Esc'?62:id==='Delete'?67:id==='Insert'?47:41;
+   key(x,0,w,37,id);x+=w;
+ }
+ row(38,[..."§1234567890'^",['Backspace',100,'⌫']]);
+ row(87,[['Tab',75,'↹'],...'QWERTZUIOPü¨']);
+ key(687,87,63,98,'Enter','↵');
+ row(136,[['CapsLock',88],...'ASDFGHJKLöä$']);
+ row(185,[['Shift',63,'⇧'],...'<YXCVBNM,.-',['ShiftR',137,'⇧']]);
+ row(234,[['Fn',49],['Ctrl',67],['Win',52],['Alt',51],['Leertaste',261,''],['AltGr',45],['PrtSc',45],['CtrlR',45,'Ctrl']]);
+ ;['PgUp','↑','PgDn','←','↓','→'].forEach((id,i)=>key(615+45*(i%3),234+31*Math.floor(i/3),45,31,id));
+ return out+'<circle cx="338" cy="184" r="11" fill="#e24448" stroke="#651919" stroke-width="2"/></svg>';
+}
 function tastenbild(t,info){
  const k=$('#kappe');
- k.innerHTML='<small>'+html(info)+'</small>'+t.split('+').map(v=>'<kbd>'+html(v)+'</kbd>').join('<span>+</span>');
- k.hidden=false;rechtsPlatz();
- const f=$('#fenster').getBoundingClientRect();
- const unten=S.cursor&&marke(S.cursor.id,S.cursor.pos);
- k.style.bottom=(unten&&unten.y>f.bottom-135?f.height*.54:22)+'px';
+ if(!k.querySelector('svg'))k.innerHTML='<strong></strong>'+yogaPlan();
+ k.querySelector('strong').textContent=info;
+ const keys=t.split('+');
+ for(const g of k.querySelectorAll('g'))g.classList.toggle('aktiv',keys.includes(g.dataset.key));
+ k.hidden=false;
+ const f=$('#fenster').getBoundingClientRect(),h=k.offsetHeight;
+ const s=schritt();
+ const ziel=s?.a==='feld'?zielEl(s.z):s?.a==='tippe'?($('#tippfeld')||$('#fusstext')):$('#schreibmarke:not([hidden])');
+ const r=ziel?.getBoundingClientRect();
+ const oben=r&&r.bottom>f.bottom-h-45&&r.top>f.top+h+16;
+ k.style.left=r&&!oben&&r.bottom>f.bottom-h-45&&r.left>10&&r.left<innerWidth-k.offsetWidth-30?(f.width-k.offsetWidth/2-10)+'px':'50%';
+ k.style.bottom=(oben?f.height-h-10:31)+'px';
+ rechtsPlatz();
+}
+function selberTasten(s){
+ if(s.a==='taste'){
+  const [a,b]=s.z.split('+');
+  tastenbild(s.z,b?a+' halten und '+b+' drücken':'Drücke '+tastenName(a));
+ }else if(s.a==='tippe'||(s.a==='feld'&&!/^(dlg|datei|bs):/.test(s.z))){
+  tastenbild('Enter','Nach dem Tippen mit Enter (↵) bestätigen');
+ }
 }
 async function zeigeKappe(t,dauer=520,mal=0){
- tastenbild(t,t.includes('+')?'Erste Taste halten, zweite drücken':mal>1?'Nochmals drücken · '+mal+'×':'Taste drücken');
- await warte(mal>1?670:Math.max(1250,dauer));
+ const [a,b]=t.split('+');
+ if(b){
+   tastenbild(a,'1 · '+tastenName(a)+' gedrückt halten');
+   await warte(1450);
+   tastenbild(t,'2 · '+a+' weiter halten und '+b+' drücken');
+ }else tastenbild(t,(mal>1?'Noch einmal · ':'')+tastenName(a).replace(/^die /,'')+' drücken');
+ await warte(mal>1?850:1650);
+ if(b){tastenbild('','3 · Beide Tasten loslassen');await warte(950)}
 }
 function buchstabe(c){
- tastenbild(c===' '?'Leertaste':c,'Tippen');
+ const a=c===' '?'Leertaste':/[äöü]/i.test(c)?c.toLowerCase():c.toUpperCase();
+ tastenbild((/^[A-Z]$/.test(c)?'Shift+':'')+a,'Tippen · '+(c===' '?'Leertaste':c));
 }
 async function tippeIn(e,text){
  e.dataset.film='1';
@@ -2504,8 +2565,8 @@ function schrittTitel(s){
   feld:'So änderst du den Wert im Feld.',tippe:'So schreibst du in die Fusszeile.',
   bild:'So wählst du das Bild aus.',ziehen:'So verschiebst du das Bild.'
  };
- const t={Entf:s.weg?'So löschst du die leere Zeile.':'So löschst du die Zeichen.',Tab:'So springst du zum nächsten Tabstopp.',Enter:'So beginnst du einen neuen Absatz.',
-  'Strg+A':'So markierst du alles.','Strg+C':'So kopierst du das Bild.','Strg+V':'So fügst du die Kopie ein.','Strg+S':'So speicherst du die Datei.','Umschalt+Enter':'So beginnst du eine neue Zeile im selben Absatz.',Leertaste:'So fügst du ein Leerzeichen ein.',
+ const t={Delete:s.weg?'So löschst du die leere Zeile.':'So löschst du die Zeichen.',Tab:'So springst du zum nächsten Tabstopp.',Enter:'So beginnst du einen neuen Absatz.',
+  'Ctrl+A':'So markierst du alles.','Ctrl+C':'So kopierst du das Bild.','Ctrl+V':'So fügst du die Kopie ein.','Ctrl+S':'So speicherst du die Datei.','Shift+Enter':'So beginnst du eine neue Zeile im selben Absatz.',Leertaste:'So fügst du ein Leerzeichen ein.',
   Bold:'So machst du die Schrift fett.',AlignCenter:'So stellst du den Text in die Mitte.',AlignRight:'So richtest du den Text rechts aus.',AlignJustify:'So stellst du Blocksatz ein.',Font:'So änderst du die Schriftart.',FontSize:'So änderst du die Schriftgrösse.',ParagraphDialog:'So öffnest du die Einstellungen für den Absatz.',FontDialog:'So öffnest du die Einstellungen für die Schrift.',PageBreakInsertWord:'So beginnst du eine neue Seite.'};
  return t[s.z]||texte[s.a]||'Achte darauf, wo ich klicke.';
 }
@@ -2529,6 +2590,7 @@ function rechtsPlatz(){
 function jetztDu(s){
  const aufgabe=anweisung(s,true);
  schrittKarte('du','Jetzt du!',aufgabe);
+ selberTasten(s);
  const b=$('#buehne').getBoundingClientRect();
  const r=(s.a==='cursor'||s.a==='markiere'?pEl(s.z):ringZiel(s))?.getBoundingClientRect();
  const w=karte.offsetWidth,h=karte.offsetHeight;
@@ -2537,6 +2599,10 @@ function jetztDu(s){
    if(r.bottom+h+64<innerHeight)y=r.bottom+24;
    else if(r.top-h>114)y=r.top-h-20;
    else x=r.left>innerWidth/2?20:innerWidth-w-20;
+ }
+ if(!$('#kappe').hidden){
+  const k=$('#kappe').getBoundingClientRect();
+  if(y+h>k.top-10&&y<k.bottom+10)y=k.top-h>100?k.top-h-12:Math.min(innerHeight-h-12,k.bottom+12);
  }
  karte.style.left=x+'px';karte.style.top=y+'px';
  ablaufUhr=setTimeout(weg7,Math.max(2400,Math.min(5200,karte.textContent.length*47))/Math.min(1,film.tempo));
@@ -2757,6 +2823,10 @@ function verdrahte() {
     if (e.matches?.('li[data-schritt]') && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); e.click(); return; }
     const strg = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
     if (strg && k === 's') ev.preventDefault();
+    if(film.laeuft&&strg&&['a','c','v'].includes(k)){ev.preventDefault();return}
+    if(uebt()&&schritt()?.a==='taste'&&schritt().z==='Ctrl+'+k.toUpperCase()&&!strg){
+      ev.preventDefault();hinweis('Halte zuerst Ctrl (Steuerung) neben Fn gedrückt. Drücke dann '+k.toUpperCase()+'.');return;
+    }
     if (e.tagName === 'INPUT') {
       const s = schritt();
       if (ev.key === 'Enter' && s?.a === 'feld' && s.z === e.dataset.z) versuch('feld', s.z, e.value);
@@ -2767,11 +2837,11 @@ function verdrahte() {
     const frei = !e.closest?.('button,a')||e.closest('#fenster')&&schritt()?.a==='taste';
     let t = null;
     if (strg && k === 'enter') { ev.preventDefault(); if (schritt()?.z === 'PageBreakInsertWord') fertigMit(schritt()); return; }
-    if (strg && 'acvs'.includes(k) && k.length === 1) { if (getSelection().toString() && k === 'c' && schritt()?.z !== 'Strg+C') return; t = 'Strg+' + k.toUpperCase(); }
-    else if (k === 'delete') t = 'Entf';
-    else if (k === 'backspace' && schritt()?.z === 'Entf') { hinweis('Diese Taste löscht links vom Cursor. Hier brauchst du Entf.'); return; }
+    if (strg && 'acvs'.includes(k) && k.length === 1) { if (getSelection().toString() && k === 'c' && schritt()?.z !== 'Ctrl+C') return; t = 'Ctrl+' + k.toUpperCase(); }
+    else if (k === 'delete') t = 'Delete';
+    else if (k === 'backspace' && schritt()?.z === 'Delete') { hinweis('Diese Taste löscht links vom Cursor. Drücke Delete ganz oben rechts.'); return; }
     else if (k === 'tab' && schritt()?.z === 'Tab' && frei) t = 'Tab';
-    else if (k === 'enter' && frei) t = ev.shiftKey ? 'Umschalt+Enter' : 'Enter';
+    else if (k === 'enter' && frei) t = ev.shiftKey ? 'Shift+Enter' : 'Enter';
     else if (k === ' ' && frei && schritt()?.z === 'Leertaste') t = 'Leertaste';
     else if (k === 'escape' && S.menue) { S.menue = null; zeichneAlles(); return; }
     if (t) { ev.preventDefault(); versuch('taste', t); }
