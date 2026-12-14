@@ -479,8 +479,8 @@ body:has(#einstieg[open]) #trainer>*{visibility:hidden}
 #schrittkarte{position:fixed;z-index:90;pointer-events:none;background:white;border-radius:16px;padding:22px 26px;width:min(460px,92vw);box-shadow:0 8px 36px #140d3155;border:1px solid #d9cce8;color:#2e2343;font-size:19px;line-height:1.42}
 #schrittkarte[data-art=vor]{left:50%!important;top:52%!important;transform:translate(-50%,-50%);box-shadow:0 0 0 200vmax #130c244d,0 12px 48px #160e315c}
 #kartenTitel{display:block;font-weight:700;color:#583088;font-size:23px;margin-bottom:5px}
-#schrittkarte[data-art=du]{border-top:6px solid #ffd669;box-shadow:0 8px 40px #160f375c}
-#schrittkarte[data-art=film]{width:min(315px,34vw);border-left:5px solid #ae88ec;padding:16px 18px;font-size:17px;box-shadow:0 6px 24px #140e3240}
+#schrittkarte[data-art=du]{box-shadow:0 8px 40px #160f375c}
+#schrittkarte[data-art=film]{width:min(315px,34vw);padding:16px 18px;font-size:17px;box-shadow:0 6px 24px #140e3240}
 #schrittkarte[data-art=film] #kartenTitel{font-size:14px;margin-bottom:4px}
 @media(max-width:760px){#schrittkarte[data-art=film]{width:220px;font-size:14px;padding:12px}#schrittkarte{font-size:16px}}
 .phase8{flex:none;border-right:1px solid #ffffff55;padding-right:18px}
@@ -496,12 +496,46 @@ body:has(#einstieg[open]) #trainer>*{visibility:hidden}
 #kappe text{text-anchor:middle;font-family:"Segoe UI",sans-serif;font-weight:600;fill:#efeff3}
 #kappe g.aktiv{fill:#ffd453;stroke:#fff;stroke-width:2}
 #kappe g.aktiv text{fill:#15101c;font-weight:800;stroke:none}
+#trainer{box-shadow:none}
+#fort{display:none}
+.phase8{border:0;padding:0}
+#trainer #kontext{display:none;color:#f1edf9;font-size:17px;font-weight:500}
+body:has(#schrittkarte:not([hidden]),#kappe.mitText:not([hidden])) #trainer:not(:has(#hinweis:not([hidden]))) #kontext{display:block}
+body:has(#schrittkarte:not([hidden]),#kappe.mitText:not([hidden])) #trainer:not(:has(#hinweis:not([hidden]))) :is(#inhalt,.phase8){display:none}
+#einstieg,#schrittkarte,#schrittkarte[data-art]{border:0;border-radius:6px}
+#schrittkarte:not([data-art=vor]),#fenster #kappe{box-shadow:0 4px 22px #14112235,0 1px 3px #14112218}
+#einstieg .auftrag4{background:none;padding:0}
+#kartenTitel,#schrittkarte[data-art=film] #kartenTitel{color:#312546;font-size:19px;margin:0 0 6px}
+#schrittkarte #geste{position:static;background:none;color:#30224e;box-shadow:none;border:0;padding:12px 0 0;gap:9px}
+#geste svg{width:26px;height:37px}
+#geste #ziel4{display:none}
+#fenster #kappe{width:min(740px,94vw,90vh);background:white;color:#29223b;padding:12px;border:0;border-radius:6px;text-align:left}
+#kappe strong{font:500 clamp(16px,2.4vh,19px)/1.35 "Segoe UI",sans-serif;color:inherit;margin:2px 6px 12px}
+#kappe strong b{margin-right:12px;font-weight:700}
+#kappe:not(.mitText) strong{display:none}
+#fenster #kappe:not(.mitText){padding:0}
+#kappe .foto,#kappe.geladen>svg{display:none}
+#kappe.geladen .foto{display:block;position:relative;aspect-ratio:1398/588;overflow:hidden;border-radius:4px;background:#222}
+#kappe .foto img{position:absolute;left:-36.481%;top:-92.347%;width:171.674%;height:auto;max-width:none}
+#kappe .foto svg{position:absolute;inset:0;width:100%;background:none;border:0}
+#kappe .foto g{visibility:hidden}
+#kappe .foto g.aktiv{visibility:visible;fill:#ffdc4529;stroke:#ffda41;stroke-width:8;stroke-linejoin:round}
+#kappe .foto g.aktiv>*{vector-effect:non-scaling-stroke;stroke-width:3.5px}
+
+#schrittkarte #zoom4{position:relative;box-shadow:none;border:0;border-radius:3px;margin:12px 0 0;width:192px;height:96px;max-width:100%}
+#trainer .aktion:not(.prima){border-color:transparent}
+#trainer .aktion:not(.prima):hover{background:#ffffff18}
+#kappe.geladen .foto{background:transparent;clip-path:polygon(0 0,100% 0,100% 98%,81.6% 98%,81.6% 91.8%,0 91.8%)}
+#kappe .ebene{position:absolute;inset:0;transform-origin:0 0}
+#kappe .foto img{filter:saturate(.65) brightness(1.21) contrast(1.08)}
+#fenster #kappe:not(.mitText){background:transparent;box-shadow:none;filter:drop-shadow(0 3px 7px #0004)}
+#kappe .foto g.aktiv>*{stroke-width:3px}
 </style>
 </head>
 <body>
 <header id="trainer" aria-label="Word üben">
  <div id="anleitung" aria-live="polite" aria-atomic="true">
-  <div class="phase8"><strong id="phase"></strong><span id="rundenname"></span></div>
+  <div id="kontext"></div><div class="phase8"><strong id="phase"></strong><span id="rundenname"></span></div>
   <div id="inhalt"><div id="hilfezeile"></div><div id="hinweis" role="status" hidden></div></div>
  </div>
  <div id="knoepfe"></div>
@@ -569,7 +603,7 @@ body:has(#einstieg[open]) #trainer>*{visibility:hidden}
   <div id="eb-dateidialog"></div>
   <div id="eb-meldung"></div>
   <div class="ansage" id="ansage" aria-live="polite" hidden></div>
-  <div class="kappe" id="kappe" aria-hidden="true" hidden></div>
+  <div class="kappe" id="kappe" aria-live="polite" hidden></div>
 
 </main>
 <div class="ring" id="ring" hidden></div>
@@ -2119,6 +2153,7 @@ function zeichneCoach(){
  }
  const trainer=$('#trainer');
  trainer.dataset.phase=farbe;
+ $('#kontext').textContent=thema().name+' · Aufgabe '+(L.auftrag+1)+(runde>1?' · Variante '+(runde-1)+' von 2':'');
  $('#phase').textContent=phase;
  $('#rundenname').textContent=runde>1&&!L.fertig?'Variante '+(runde-1)+' von 2':'';
  if($('#hilfezeile').innerHTML!==text)$('#hilfezeile').innerHTML=text;
@@ -2277,7 +2312,7 @@ function maus4(art,ziel=''){
  $('#ziel4').textContent=ziel;
  geste.hidden=false;
  geste.classList.toggle('gedrueckt',art!=='Loslassen');
- ort4(geste,film.x,film.y,film.y>innerHeight-145);rechtsPlatz();
+ rechtsPlatz();
 }
 function hervor(e){
  const r=e.getBoundingClientRect(), f=$('#fenster').getBoundingClientRect();
@@ -2296,9 +2331,7 @@ function hervor(e){
  const w=r.width/scale,h=r.height/scale;
  Object.assign(lupe.querySelector('i').style,{left:((x-l-w/2)*2)+'px',top:((y-t-h/2)*2)+'px',width:(w*2)+'px',height:(h*2)+'px'});
  lupe.hidden=false;
- const lx=film.x<innerWidth/2?film.x-246:film.x+42;
- const ly=film.y+((film.x<250||film.x>innerWidth-250)?132:54);
- Object.assign(lupe.style,{left:Math.max(8,Math.min(innerWidth-210,lx))+'px',top:Math.min(innerHeight-110,ly)+'px'});
+ rechtsPlatz();
 }
 function setzeZeiger(x,y){
  $('#zeiger').style.transform='translate3d('+x+'px,'+y+'px,0)';
@@ -2362,6 +2395,52 @@ async function klickeAuf(e){
 function tastenName(a){
  return ({Ctrl:'Ctrl (Steuerung)',Shift:'Shift (⇧, Umschalttaste)',Enter:'Enter (↵)',Delete:'Delete (Entfernen) oben rechts',Tab:'Tab (↹) links neben Q',Leertaste:'die lange Leertaste'})[a]||a;
 }
+const fotoURL='https://download.lenovo.com/Images/Parts/5N21H76992/5N21H76992_A.jpg';
+const foto=new Image();
+foto.referrerPolicy='no-referrer';
+foto.alt='Schweizer Tastatur des ThinkPad L13 Yoga';
+foto.src=fotoURL;
+// Originalfoto und Tastenmarkierungen gemeinsam an den vier Ecken ausrichten.
+function ausrichten(rahmen){
+ const ebene=document.createElement('div');
+ ebene.className='ebene';
+ ebene.append(...rahmen.childNodes);
+ rahmen.append(ebene);
+ const [a,b,c,d,e,f,g,h]=[1.0436471853088847,0.011973007862052253,-10.747770057502201,0.015351448316041905,1.0492714924014646,-27.43457328559849,0.000014639460200345164,0.000029161642724269383];
+ const layout=()=>{
+  const s=rahmen.getBoundingClientRect().width/1398;
+  if(s)ebene.style.transform='matrix3d('+[a,d,0,g/s,b,e,0,h/s,0,0,1,0,c*s,f*s,0,1].join(',')+')';
+ };
+ new ResizeObserver(layout).observe(rahmen);
+ layout();
+}
+
+function tastaturFoto(k){
+ const rahmen=document.createElement('div');
+ rahmen.className='foto';
+ rahmen.append(foto);
+ let svg='<svg viewBox="510 543 1398 588" aria-hidden="true">';
+ function taste(id,x,y,w,h){
+   svg+='<g data-key="'+html(id)+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="12"/></g>';
+ }
+ function reihe(text,x,y,abstand){
+  [...text].forEach((id,i)=>taste(id,x+i*abstand,y-i*1.2,84,80));
+ }
+ reihe("1234567890'^",620,636,94.3);
+ reihe('QWERTZUIOP',666,725,94.6);
+ reihe('ASDFGHJKLö',689,817,94.8);
+ reihe('YXCVBNM,.-',735,908,95.3);
+ taste('ü',1612,713,68,80);taste('ä',1639,805,67,80);
+ taste('Ctrl',615,1001,108,79);taste('Shift',521,910,109,78);
+ taste('Leertaste',925,997,468,80);taste('Delete',1766,560,115,50);
+ taste('Tab',525,727,130,77);
+ svg+='<g data-key="Enter"><path d="M1770 712H1886L1890 879H1796L1793 788H1770Z"/></g></svg>';
+ rahmen.insertAdjacentHTML('beforeend',svg);
+ k.append(rahmen);ausrichten(rahmen);
+ const bereit=()=>{if(foto.naturalWidth===2400&&foto.naturalHeight===1600)k.classList.add('geladen')};
+ foto.onload=bereit;bereit();
+}
+
 function yogaPlan(){
  let out='<svg viewBox="0 0 750 296" aria-hidden="true">';
  function key(x,y,w,h,id,label=id){
@@ -2391,8 +2470,19 @@ function yogaPlan(){
 }
 function tastenbild(t,info){
  const k=$('#kappe');
- if(!k.querySelector('svg'))k.innerHTML='<strong></strong>'+yogaPlan();
- k.querySelector('strong').textContent=info;
+ if(!k.querySelector('svg')){
+  k.innerHTML='<strong></strong>'+yogaPlan();
+  tastaturFoto(k);
+ }
+ k.classList.add('mitText');
+ const titel=k.querySelector('strong');
+ if(film.laeuft){
+   karte.hidden=true;
+   titel.textContent=info==='Tippen'||info.startsWith('Tippen ·')?$('#kartenText').textContent:info;
+ }else{
+   titel.innerHTML='<b>Jetzt du!</b>'+anweisung(schritt(),true);
+   karte.hidden=true;
+ }
  const keys=t.split('+');
  for(const g of k.querySelectorAll('g'))g.classList.toggle('aktiv',keys.includes(g.dataset.key));
  k.hidden=false;
@@ -2552,9 +2642,11 @@ async function zeigeSchritt(s) {
   getSelection()?.removeAllRanges();
 }
 const karte=$('#schrittkarte');
+karte.append(lupe,geste);
 let ablaufUhr;
 function weg7(){
  clearTimeout(ablaufUhr);
+ if(karte.dataset.art==='du')$('#kappe').classList.remove('mitText');
  karte.hidden=true;
 }
 function schrittTitel(s){
@@ -2579,8 +2671,8 @@ function schrittKarte(art,titel,inhalt){
 function rechtsPlatz(){
  if(karte.hidden||karte.dataset.art!=='film')return;
  const b=$('#buehne').getBoundingClientRect(),w=karte.offsetWidth,h=karte.offsetHeight;
- const rechts=innerWidth-w-30,oben=b.top+16,unten=innerHeight-h-48;
- const hindernisse=[geste,lupe,$('#kappe'),$('#ausschnitt'),$('.dlg'),$('.menue'),$('#editor .editor'),$('#tippfeld')].filter(e=>e&&e.getClientRects().length).map(e=>e.getBoundingClientRect());
+ const rechts=innerWidth-w-30,oben=Math.min(b.top+16,innerHeight-h-12),unten=innerHeight-h-48;
+ const hindernisse=[$('#kappe'),$('#ausschnitt'),$('.dlg'),$('.menue'),$('#editor .editor'),$('#tippfeld')].filter(e=>e&&e.getClientRects().length).map(e=>e.getBoundingClientRect());
  hindernisse.push({left:film.x-35,top:film.y-32,right:film.x+43,bottom:film.y+44});
  const liste=[[rechts,oben],[rechts,unten],[24,oben],[24,unten]];
  const passt=([x,y])=>hindernisse.every(r=>x+w+8<r.left||r.right+8<x||y+h+8<r.top||r.bottom+8<y);
@@ -2599,10 +2691,6 @@ function jetztDu(s){
    if(r.bottom+h+64<innerHeight)y=r.bottom+24;
    else if(r.top-h>114)y=r.top-h-20;
    else x=r.left>innerWidth/2?20:innerWidth-w-20;
- }
- if(!$('#kappe').hidden){
-  const k=$('#kappe').getBoundingClientRect();
-  if(y+h>k.top-10&&y<k.bottom+10)y=k.top-h>100?k.top-h-12:Math.min(innerHeight-h-12,k.bottom+12);
  }
  karte.style.left=x+'px';karte.style.top=y+'px';
  ablaufUhr=setTimeout(weg7,Math.max(2400,Math.min(5200,karte.textContent.length*47))/Math.min(1,film.tempo));
@@ -2642,17 +2730,18 @@ async function vorfuehren(){
   if(runde>1&&!L.schritt){
     schrittKarte('vor','Variante '+(runde-1)+' von 2',html(auftrag().t));
     await warte(1700+$('#kartenText').textContent.length*48);
+  }else if(L.schritt){
+   schrittKarte('vor','Nächster Schritt',schrittTitel(s));
+   await warte(1150+$('#kartenText').textContent.length*29);
   }
-  schrittKarte('vor',L.schritt?'Nächster Schritt':'Schau zu',schrittTitel(s));
-  await warte(1150+$('#kartenText').textContent.length*29);
-  schrittKarte('film','Das passiert gerade',text);rechtsPlatz();
+  schrittKarte('film','Schau zu',text);rechtsPlatz();
   $('#zeiger').classList.add('an');
   await zeigeSchritt(s);
   if(nr!==film.nr)return;
   $('#kappe').hidden=true;
   if(s.a!=='taste')ausfuehrenGanz(s);
   zeichneAlles();rechtsPlatz();
-  await warte(1250);
+  await warte(karte.hidden?450:1250);
  }catch(err){
   if(nr!==film.nr)return;
   if(err!==ABBRUCH)console.error(err);
